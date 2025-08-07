@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Derivadas por Definición de Límite</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.25.2/plotly.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.js"></script>
+    <style>
+        body {
+            font-family: 'Times New Roman', serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f8f9fa;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+        }
+        
+        .input-section {
+            background: #ecf0f1;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #2c3e50;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #bdc3c7;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        
+        button {
+            background: #27ae60;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+        
+        button:hover {
+            background: #2ecc71;
+        }
+        
+        .step {
+            margin: 25px 0;
+            padding: 20px;
+            border: 3px solid #3498db;
+            border-radius: 12px;
+            background: #fff;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+        }
+        
+        .step-title {
+            font-weight: bold;
+            color: #2980b9;
+            margin-bottom: 15px;
+            font-size: 20px;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 8px;
+        }
+        
+        .math-display {
+            font-size: 28px;
+            text-align: center;
+            margin: 25px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border: 2px solid #e9ecef;
+            font-family: 'Times New Roman', serif;
+            line-height: 1.8;
+        }
+        
+        .math-step {
+            font-size: 24px;
+            text-align: center;
+            margin: 20px 0;
+            padding: 15px;
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            font-family: 'Times New Roman', serif;
+        }
+        
+        .fraction {
+            display: inline-block;
+            text-align: center;
+            vertical-align: middle;
+            margin: 0 8px;
+        }
+        
+        .numerator {
+            border-bottom: 3px solid #000;
+            padding: 8px 12px;
+            margin-bottom: 5px;
+            font-size: 24px;
+        }
+        
+        .denominator {
+            padding: 8px 12px;
+            font-size: 24px;
+        }
+        
+        .limit-notation {
+            font-size: 22px;
+            margin-right: 15px;
+            vertical-align: middle;
+        }
+        
+        .limit-arrow {
+            font-size: 16px;
+            vertical-align: sub;
+            margin-left: 5px;
+        }
+        
+        .equals {
+            font-size: 28px;
+            margin: 0 15px;
+            font-weight: bold;
+        }
+        
+        .substitution {
+            background: #fff3cd;
+            border: 2px solid #ffeaa7;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-size: 20px;
+        }
+        
+        .algebraic-step {
+            background: #e8f5e8;
+            border: 2px solid #27ae60;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-size: 22px;
+        }
+        
+        .final-answer {
+            background: #d5f4e6;
+            border: 3px solid #27ae60;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 32px;
+            font-weight: bold;
+            color: #27ae60;
+            margin: 30px 0;
+        }
+        
+        .table-container {
+            margin: 20px 0;
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            font-size: 16px;
+        }
+        
+        th, td {
+            border: 2px solid #000;
+            padding: 12px;
+            text-align: center;
+        }
+        
+        th {
+            background: #3498db;
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+        }
+        
+        .number-line {
+            height: 100px;
+            margin: 20px 0;
+            position: relative;
+            background: white;
+            border: 2px solid #3498db;
+            border-radius: 8px;
+        }
+        
+        .graph-container {
+            margin: 30px 0;
+            text-align: center;
+        }
+        
+        .polynomial-expansion {
+            background: #f0f8ff;
+            border: 2px solid #4682b4;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        
+        .factoring-step {
+            background: #fff0f5;
+            border: 2px solid #ff69b4;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        
+        .cancellation {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .cancel-line {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: #e74c3c;
+            transform: rotate(-10deg);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📐 Calculadora de Derivadas por Definición de Límite</h1>
+        
+        <div class="input-section">
+            <div class="input-group">
+                <label for="function-select">Selecciona el tipo de función:</label>
+                <select id="function-select">
+                    <option value="polynomial">Polinomial (ax² + bx + c)</option>
+                    <option value="linear">Lineal (ax + b)</option>
+                    <option value="quadratic">Cuadrática simple (x²)</option>
+                    <option value="cubic">Cúbica simple (x³)</option>
+                    <option value="sqrt">Raíz cuadrada (√x)</option>
+                    <option value="rational">Racional (1/x)</option>
+                </select>
+            </div>
+            
+            <div id="coefficients-input"></div>
+            
+            <button onclick="calculateDerivative()">🧮 Calcular Derivada</button>
+            <button onclick="clearResults()">🗑️ Limpiar</button>
+        </div>
+        
+        <div id="results"></div>
+    </div>
+
+    <script>
+        let currentFunction = '';
+        let coefficients = {};
+        
+        document.getElementById('function-select').addEventListener('change', function() {
+            showCoefficientInputs();
+        });
+        
+        function showCoefficientInputs() {
+            const functionType = document.getElementById('function-select').value;
+            const container = document.getElementById('coefficients-input');
+            
+            let inputHTML = '';
+            switch(functionType) {
+                case 'polynomial':
+                    inputHTML = `
+                        <div class="input-group">
+                            <label>Coeficiente a (término x²):</label>
+                            <input type="number" id="coeff-a" value="1" step="0.1">
+                        </div>
+                        <div class="input-group">
+                            <label>Coeficiente b (término x):</label>
+                            <input type="number" id="coeff-b" value="0" step="0.1">
+                        </div>
+                        <div class="input-group">
+                            <label>Coeficiente c (término independiente):</label>
+                            <input type="number" id="coeff-c" value="0" step="0.1">
+                        </div>
+                    `;
+                    break;
+                case 'linear':
+                    inputHTML = `
+                        <div class="input-group">
+                            <label>Coeficiente a (pendiente):</label>
+                            <input type="number" id="coeff-a" value="2" step="0.1">
+                        </div>
+                        <div class="input-group">
+                            <label>Coeficiente b (ordenada al origen):</label>
+                            <input type="number" id="coeff-b" value="1" step="0.1">
+                        </div>
+                    `;
+                    break;
+                case 'quadratic':
+                case 'cubic':
+                case 'sqrt':
+                case 'rational':
+                    inputHTML = '<p>Esta función no requiere coeficientes adicionales.</p>';
+                    break;
+            }
+            container.innerHTML = inputHTML;
+        }
+        
+        function getFunctionExpression(x, type, coeffs) {
+            switch(type) {
+                case 'polynomial':
+                    return coeffs.a * x * x + coeffs.b * x + coeffs.c;
+                case 'linear':
+                    return coeffs.a * x + coeffs.b;
+                case 'quadratic':
+                    return x * x;
+                case 'cubic':
+                    return x * x * x;
+                case 'sqrt':
+                    return Math.sqrt(Math.abs(x));
+                case 'rational':
+                    return x !== 0 ? 1/x : undefined;
+                default:
+                    return x * x;
+            }
+        }
+        
+        function getFunctionString(type, coeffs) {
+            switch(type) {
+                case 'polynomial':
+                    let parts = [];
+                    if (coeffs.a !== 0) parts.push(`${coeffs.a === 1 ? '' : coeffs.a === -1 ? '-' : coeffs.a}x²`);
+                    if (coeffs.b !== 0) parts.push(`${coeffs.b > 0 && parts.length > 0 ? ' + ' : coeffs.b < 0 ? ' - ' : ''}${Math.abs(coeffs.b) === 1 ? '' : Math.abs(coeffs.b)}x`);
+                    if (coeffs.c !== 0) parts.push(`${coeffs.c > 0 && parts.length > 0 ? ' + ' : ' - '}${Math.abs(coeffs.c)}`);
+                    return parts.length > 0 ? parts.join('') : '0';
+                case 'linear':
+                    return `${coeffs.a}x${coeffs.b >= 0 ? ' + ' : ' - '}${Math.abs(coeffs.b)}`;
+                case 'quadratic':
+                    return 'x²';
+                case 'cubic':
+                    return 'x³';
+                case 'sqrt':
+                    return '√x';
+                case 'rational':
+                    return '1/x';
+                default:
+                    return 'x²';
+            }
+        }
+        
+        function calculateDerivative() {
+            const functionType = document.getElementById('function-select').value;
+            
+            // Obtener coeficientes si existen
+            coefficients = {};
+            const inputs = document.querySelectorAll('#coefficients-input input');
+            inputs.forEach(input => {
+                const id = input.id.replace('coeff-', '');
+                coefficients[id] = parseFloat(input.value) || 0;
+            });
+            
+            currentFunction = functionType;
+            
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = generateSolution(functionType, coefficients);
+            
+            // Generar gráficas
+            setTimeout(() => {
+                generateGraphs(functionType, coefficients);
+            }, 100);
+        }
+        
+        function generateSolution(type, coeffs) {
+            const funcStr = getFunctionString(type, coeffs);
+            
+            let html = `
+                <div class="step">
+                    <div class="step-title">📋 Función a derivar:</div>
+                    <div class="math-display">f(x) = ${funcStr}</div>
+                </div>
+                
+                <div class="step">
+                    <div class="step-title">📐 Definición de la derivada por límite:</div>
+                    <div class="math-display">
+                        f'(x) = <span class="limit-notation">lim</span><span class="limit-arrow">h→0</span>
+                        <span class="fraction">
+                            <div class="numerator">f(x+h) - f(x)</div>
+                            <div class="denominator">h</div>
+                        </span>
+                    </div>
+                </div>
+            `;
+            
+            // Paso 1: Calcular f(x+h)
+            html += generateFxPlusH(type, coeffs);
+            
+            // Paso 2: Calcular f(x+h) - f(x)
+            html += generateDifference(type, coeffs);
+            
+            // Paso 3: Dividir por h
+            html += generateDivisionByH(type, coeffs);
+            
+            // Paso 4: Aplicar límite
+            html += generateLimit(type, coeffs);
+            
+            // Paso 5: Resultado final
+            html += generateFinalResult(type, coeffs);
+            
+            // Paso 6: Análisis de la derivada
+            html += generateAnalysis(type, coeffs);
+            
+            return html;
+        }
+        
+        function generateFxPlusH(type, coeffs) {
+            let html = `
+                <div class="step">
+                    <div class="step-title">🔍 Paso 1: Calcular f(x+h)</div>
+                    <div class="math-display">f(x+h) = `;
+            
+            switch(type) {
+                case 'polynomial':
+                    html += `${coeffs.a}(x+h)² + ${coeffs.b}(x+h) + ${coeffs.c}</div>`;
+                    
+                    html += `<div class="polynomial-expansion">
+                        <strong>Expandiendo (x+h)²:</strong><br>
+                        (x+h)² = x² + 2xh + h²
+                    </div>`;
+                    
+                    html += `<div class="math-step">f(x+h) = ${coeffs.a}(x² + 2xh + h²) + ${coeffs.b}(x+h) + ${coeffs.c}</div>`;
+                    
+                    html += `<div class="algebraic-step">
+                        <strong>Distribuyendo:</strong><br>
+                        f(x+h) = ${coeffs.a}x² + ${2*coeffs.a}xh + ${coeffs.a}h² + ${coeffs.b}x + ${coeffs.b}h + ${coeffs.c}
+                    </div>`;
+                    break;
+                    
+                case 'linear':
+                    html += `${coeffs.a}(x+h) + ${coeffs.b}</div>`;
+                    html += `<div class="math-step">f(x+h) = ${coeffs.a}x + ${coeffs.a}h + ${coeffs.b}</div>`;
+                    break;
+                    
+                case 'quadratic':
+                    html += `(x+h)²</div>`;
+                    html += `<div class="polynomial-expansion">
+                        <strong>Expandiendo:</strong><br>
+                        (x+h)² = x² + 2xh + h²
+                    </div>`;
+                    html += `<div class="math-step">f(x+h) = x² + 2xh + h²</div>`;
+                    break;
+                    
+                case 'cubic':
+                    html += `(x+h)³</div>`;
+                    html += `<div class="polynomial-expansion">
+                        <strong>Expandiendo (x+h)³:</strong><br>
+                        (x+h)³ = x³ + 3x²h + 3xh² + h³
+                    </div>`;
+                    html += `<div class="math-step">f(x+h) = x³ + 3x²h + 3xh² + h³</div>`;
+                    break;
+                    
+                case 'sqrt':
+                    html += `√(x+h)</div>`;
+                    html += `<div class="math-step">f(x+h) = √(x+h)</div>`;
+                    break;
+                    
+                case 'rational':
+                    html += `<span class="fraction"><div class="numerator">1</div><div class="denominator">x+h</div></span></div>`;
+                    html += `<div class="math-step">f(x+h) = <span class="fraction"><div class="numerator">1</div><div class="denominator">x+h</div></span></div>`;
+                    break;
+            }
+            
+            html += `</div>`;
+            return html;
+        }
+        
+        function generateDifference(type, coeffs) {
+            let html = `
+                <div class="step">
+                    <div class="step-title">➖ Paso 2: Calcular f(x+h) - f(x)</div>
+            `;
+            
+            switch(type) {
+                case 'polynomial':
+                    html += `<div class="math-display">
+                        f(x+h) - f(x) = [${coeffs.a}x² + ${2*coeffs.a}xh + ${coeffs.a}h² + ${coeffs.b}x + ${coeffs.b}h + ${coeffs.c}] - [${coeffs.a}x² + ${coeffs.b}x + ${coeffs.c}]
+                    </div>`;
+                    
+                    html += `<div class="substitution">
+                        <strong>Restando términos semejantes:</strong><br>
+                        = ${coeffs.a}x² + ${2*coeffs.a}xh + ${coeffs.a}h² + ${coeffs.b}x + ${coeffs.b}h + ${coeffs.c} - ${coeffs.a}x² - ${coeffs.b}x - ${coeffs.c}
+                    </div>`;
+                    
+                    html += `<div class="algebraic-step">
+                        <strong>Simplificando (se cancelan los términos constantes):</strong><br>
+                        f(x+h) - f(x) = ${2*coeffs.a}xh + ${coeffs.a}h² + ${coeffs.b}h
+                    </div>`;
+                    break;
+                    
+                case 'linear':
+                    html += `<div class="math-display">
+                        f(x+h) - f(x) = [${coeffs.a}x + ${coeffs.a}h + ${coeffs.b}] - [${coeffs.a}x + ${coeffs.b}]
+                    </div>`;
+                    
+                    html += `<div class="algebraic-step">
+                        <strong>Simplificando:</strong><br>
+                        f(x+h) - f(x) = ${coeffs.a}x + ${coeffs.a}h + ${coeffs.b} - ${coeffs.a}x - ${coeffs.b} = ${coeffs.a}h
+                    </div>`;
+                    break;
+                    
+                case 'quadratic':
+                    html += `<div class="math-display">
+                        f(x+h) - f(x) = [x² + 2xh + h²] - [x²]
+                    </div>`;
+                    
+                    html += `<div class="algebraic-step">
+                        <strong>Simplificando:</strong><br>
+                        f(x+h) - f(x) = x² + 2xh + h² - x² = 2xh + h²
+                    </div>`;
+                    break;
+                    
+                case 'cubic':
+                    html += `<div class="math-display">
+                        f(x+h) - f(x) = [x³ + 3x²h + 3xh² + h³] - [x³]
+                    </div>`;
+                    
+                    html += `<div class="algebraic-step">
+                        <strong>Simplificando:</strong><br>
+                        f(x+h) - f(x) = x³ + 3x²h + 3xh² + h³ - x³ = 3x²h + 3xh² + h³
+                    </div>`;
+                    break;
+                    
+                case 'sqrt':
+                    html += `<div class="math-display">
+                        f(x+h) - f(x) = √(x+h) - √x
+                    </div>`;
+                    
+                    html += `<div class="substitution">
+                        <strong>Racionalizando multiplicando por el conjugado:</strong><br>
+                        = <span class="fraction">
+                            <div class="numerator">[√(x+h) - √x][√(x+h) + √x]</div>
+                            <div class="denominator">√(x+h) + √x</div>
+                        </span>
+                    </div>`;
+                    
+                    html += `<div class="algebraic-step">
+                        <strong>Aplicando diferencia de cuadrados:</strong><br>
+                        = <span class="fraction">
+                            <div class="numerator">(x+h) - x</div>
+                            <div class="denominator">√(x+h) + √x</div>
+                        </span> = <span class="fraction">
+                            <div class="numerator">h</div>
+                            <div class="denominator">√(x+h) + √x</div>
+                        </span>
+                    </div>`;
+                    break;
+                    
+                case 'rational':
+                    html += `<div class="math-display">
+                        f(x+h) - f(x) = <span class="fraction"><div class="numerator">1</div><div class="denominator">x+h</div></span> - <span class="fraction"><div class="numerator">1</div><div class="denominator">x</div></span>
+                    </div>`;
+                    
+                    html += `<div class="substitution">
+                        <strong>Común denominador:</strong><br>
+                        = <span class="fraction">
+                            <div class="numerator">x - (x+h)</div>
+                            <div class="denominator">x(x+h)</div>
+                        </span>
+                    </div>`;
+                    
+                    html += `<div class="algebraic-step">
+                        <strong>Simplificando:</strong><br>
+                        = <span class="fraction">
+                            <div class="numerator">x - x - h</div>
+                            <div class="denominator">x(x+h)</div>
+                        </span> = <span class="fraction">
+                            <div class="numerator">-h</div>
+                            <div class="denominator">x(x+h)</div>
+                        </span>
+                    </div>`;
+                    break;
+            }
+            
+            html += `</div>`;
+            return html;
+        }
+        
+        function generateDivisionByH(type, coeffs) {
+            let html = `
+                <div class="step">
+                    <div class="step-title">➗ Paso 3: Dividir entre h</div>
+                    <div class="math-display">
+                        <span class="fraction">
+                            <div class="numerator">f(x+h) - f(x)</div>
+                            <div class="denominator">h</div>
+                        </span> = 
+            `;
+            
+            switch(type) {
+                case 'polynomial':
+                    html += `<span class="fraction">
+                        <div class="numerator">${2*coeffs.a}xh + ${coeffs.a}h² + ${coeffs.b}h</div>
+                        <div class="denominator">h</div>
+                    </span></div>`;
+                    
+                    html += `<div class="factoring-step">
+                        <strong>Factorizando h en el numerador:</strong><br>
+                        = <span class="fraction">
+                            <div class="numerator">h(${2*coeffs.a}x + ${coeffs.a}h + ${coeffs.b})</div>
+                            <div class="denominator">h</div>
+                        </span>
+                    </div>`;
+                    
+                    html += `<div class="algebraic-step">
+                        <strong>Cancelando h:</strong><br>
+                        = <span class="cancellation">h<span class="cancel-line"></span></span>(${2*coeffs.a}x + ${coeffs.a}h + ${coeffs.b}) / <span class="cancellation">h<span class="cancel-line"></span></span> = ${2*coeffs.a}x + ${coeffs.a}h + ${coeffs.b}
+                    </div>`;
+                    break;
+                    
+                case 'linear':
+                    html += `<span class="fraction">
+                        <div class="numerator">${coeffs.a}h</div>
+                        <div class="denominator">h</div>
+                    </span></div>`;
+                    
+                    html += `<div class="algebraic-step">
+                        <strong>Cancelando h:</strong><br>
+                        = <span class="cancellation">${coeffs.a}h<span class="cancel-line"></span></span> / <span class="cancellation">h<span class="cancel-line"></span></span> = ${coeffs.a}
+                    </div>`;
+                    break;
+                    
+                case 'quadratic':
+                    html += `<span class="fraction">
+                        <div class="numerator">2xh + h²</div>
+                        <div class="denominator">h</div>
+                    </span></div>`;
+                    
+                    html += `<div class="factoring-step">
+                        <strong>Factorizando h:</strong><br>
+                        = <span class="fraction">
+                            <div class="numerator">h(2x + h)</div>
+                            <div class="denominator">h</div>
+                        </span>
+                    </div>`;
+                    
+                    html += `<div class="algebraic-step">
+                        <strong>Cancelando h:</strong><br>
+                        = 2x + h
+                    </div>`;
+                    break;
+                    
+                case 'cubic':
+                    html += `<span class="fraction">
+                        <div class="numerator">3x²h + 3xh² + h³</div>
+                        <div class="denominator">h</div>
+                    </span></div>`;
+                    
+                    html += `<div class="factoring-step">
+                        <strong>Factorizando h:</strong><br>
+                        = <span class="fraction">
+                            <div class="numerator">h(3x² + 3xh + h²)</div>
+                            <div class="denominator">h</div>
+                        </span>
+                    </div>`;
+                    
+                    html += `<div class="algebraic-step">
+                        <strong>Cancelando h:</strong><br>
+                        = 3x² + 3xh + h²
+                    </div>`;
+                    break;
+                    
+                case 'sqrt':
+                    html += `<span class="fraction">
+                        <div class="numerator">h</div>
+                        <div class="denominator">h(√(x+h) + √x)</div>
+                    </span></div>`;
+                    
+                    html += `<div class="algebraic-step">
+                        <strong>Cancelando h:</strong><br>
+                        = <span class="fraction">
+                            <div class="numerator">1</div>
+                            <div class="denominator">√(x+h) + √x</div>
+                        </span>
+                    </div>`;
+                    break;
+                    
+                case 'rational':
+                    html += `<span class="fraction">
+                        <div class="numerator">-h</div>
+                        <div class="denominator">hx(x+h)</div>
+                    </span></div>`;
+                    
+                    html += `<div class="algebraic-step">
+                        <strong>Cancelando h:</strong><br>
+                        = <span class="fraction">
+                            <div class="numerator">-1</div>
+                            <div class="denominator">x(x+h)</div>
+                        </span>
+                    </div>`;
+                    break;
+            }
+            
+            html += `</div>`;
+            return html;
+        }
+        
+        function generateLimit(type, coeffs) {
+            let html = `
+                <div class="step">
+                    <div class="step-title">🎯 Paso 4: Aplicar el límite cuando h → 0</div>
+                    <div class="math-display">
+                        <span class="limit-notation">lim</span><span class="limit-arrow">h→0</span>
+            `;
+            
+            switch(type) {
+                case 'polynomial':
+                    html += `[${2*coeffs.a}x + ${coeffs.a}h + ${coeffs.b}]</div>`;
+                    
+                    html += `<div class="substitution">
+                        <strong>Sustituyendo h = 0:</strong><br>
+                        = ${2*coeffs.a}x + ${coeffs.a}(0) + ${coeffs.b}
+                    </div>`;
+                    
+                    html += `<div class="algebraic-step">
+                        <strong>Simplificando:</strong><br>
+                        = ${2*coeffs.a}x + ${coeffs.b}
+                    </div>`;
+                    break;
+                    
+                case 'linear':
+                    html += `[${coeffs.a}]</div>`;
+                    
+                    html += `<div class="algebraic-step">
+                        <strong>El límite es:</strong><br>
+                        = ${coeffs.a}
+                    </div>`;
+                    break;
+                    
+                case 'quadratic':
+                    html += `[2x + h]</div>`;
+                    
+                    html += `<div class="substitution">
+                        <strong>Sustituyendo h = 0:</strong><br>
+                        = 2x + 0
+                    </div>`;
+                    
+                    html += `<div class="algebraic-step">
+                        <strong>Simplificando:</strong><br>
+                        = 2x
+                    </div>`;
+                    break;
+                    
+                case 'cubic':
+                    html += `[3x² + 3xh + h²]</div>`;
+                    
+                    html += `<div class="substitution">
+                        <strong>Sustituyendo h = 0:</strong><br>
+                        = 3x² + 3x(0) + (0)²
+                    </div>`;
+                    
+                    html += `<div class="algebraic-step">
+                        <strong>Simplificando:</strong><br>
+                        = 3x²
+                    </div>`;
+                    break;
+                    
+                case 'sqrt':
+                    html += `<span class="fraction">
+                        <div class="numerator">1</div>
+                        <div class="denominator">√(x+h) + √x</div>
+                    </span></div>`;
+                    
+                    html += `<div class="substitution">
+                        <strong>Sustituyendo h = 0:</strong><br>
+                        = <span class="fraction">
+                            <div class="numerator">1</div>
+                            <div class="denominator">√(x+0) + √x</div>
+                        </span>
+                    </div>`;
+                    
+                    html += `<div class="algebraic-step">
+                        <strong>Simplificando:</strong><br>
+                        = <span class="fraction">
+                            <div class="numerator">1</div>
+                            <div class="denominator">√x + √x</div>
+                        </span> = <span class="fraction">
+                            <div class="numerator">1</div>
+                            <div class="denominator">2√x</div>
+                        </span>
+                    </div>`;
+                    break;
+                    
+                case 'rational':
+                    html += `<span class="fraction">
+                        <div class="numerator">-1</div>
+                        <div class="denominator">x(x+h)</div>
+                    </span></div>`;
+                    
+                    html += `<div class="substitution">
+                        <strong>Sustituyendo h = 0:</strong><br>
+                        = <span class="fraction">
+                            <div class="numerator">-1</div>
+                            <div class="denominator">x(x+0)</div>
+                        </span>
+                    </div>`;
+                    
+                    html += `<div class="algebraic-step">
+                        <strong>Simplificando:</strong><br>
+                        = <span class="fraction">
+                            <div class="numerator">-1</div>
+                            <div class="denominator">x²</div>
+                        </span>
+                    </div>`;
+                    break;
+            }
+            
+            html += `</div>`;
+            return html;
+        }
+        
+        function generateFinalResult(type, coeffs) {
+            let derivative = getDerivativeString(type, coeffs);
+            
+            return `
+                <div class="final-answer">
+                    ∴ f'(x) = ${derivative}
+                </div>
+            `;
+        }
+        
+        function getDerivativeString(type, coeffs) {
+            switch(type) {
+                case 'polynomial':
+                    let parts = [];
+                    if (2*coeffs.a !== 0) {
+                        const coeff = 2*coeffs.a;
+                        parts.push(`${coeff === 1 ? '' : coeff === -1 ? '-' : coeff}x`);
+                    }
+                    if (coeffs.b !== 0) parts.push(`${coeffs.b > 0 && parts.length > 0 ? ' + ' : coeffs.b < 0 ? ' - ' : ''}${Math.abs(coeffs.b)}`);
+                    return parts.length > 0 ? parts.join('') : '0';
+                case 'linear':
+                    return `${coeffs.a}`;
+                case 'quadratic':
+                    return '2x';
+                case 'cubic':
+                    return '3x²';
+                case 'sqrt':
+                    return '<span class="fraction"><div class="numerator">1</div><div class="denominator">2√x</div></span>';
+                case 'rational':
+                    return '<span class="fraction"><div class="numerator">-1</div><div class="denominator">x²</div></span>';
+                default:
+                    return '2x';
+            }
+        }
+        
+        function generateAnalysis(type, coeffs) {
+            const derivative = getDerivativeString(type, coeffs);
+            
+            // Encontrar puntos críticos
+            let criticalPoints = findCriticalPoints(type, coeffs);
+            let intervals = generateIntervals(criticalPoints);
+            
+            let html = `
+                <div class="step">
+                    <div class="step-title">📊 Análisis de la derivada f'(x) = ${derivative}</div>
+            `;
+            
+            // Tabla de signos
+            html += generateSignTable(type, coeffs, intervals);
+            
+            // Recta numérica
+            html += generateNumberLine(criticalPoints, intervals);
+            
+            html += `</div>`;
+            
+            return html;
+        }
+        
+        function findCriticalPoints(type, coeffs) {
+            switch(type) {
+                case 'polynomial':
+                    if (2*coeffs.a !== 0) {
+                        return [-coeffs.b/(2*coeffs.a)];
+                    }
+                    return [];
+                case 'linear':
+                    return [];
+                case 'quadratic':
+                    return [0];
+                case 'cubic':
+                    return [0];
+                case 'sqrt':
+                    return []; // No se anula para x > 0
+                case 'rational':
+                    return []; // No se anula
+                default:
+                    return [0];
+            }
+        }
+        
+        function generateIntervals(criticalPoints) {
+            if (criticalPoints.length === 0) {
+                return [{ start: -Infinity, end: Infinity, testPoint: 1 }];
+            }
+            
+            let intervals = [];
+            criticalPoints.sort((a, b) => a - b);
+            
+            // Intervalo antes del primer punto crítico
+            intervals.push({
+                start: -Infinity,
+                end: criticalPoints[0],
+                testPoint: criticalPoints[0] - 1
+            });
+            
+            // Intervalos entre puntos críticos
+            for (let i = 0; i < criticalPoints.length - 1; i++) {
+                intervals.push({
+                    start: criticalPoints[i],
+                    end: criticalPoints[i + 1],
+                    testPoint: (criticalPoints[i] + criticalPoints[i + 1]) / 2
+                });
+            }
+            
+            // Intervalo después del último punto crítico
+            intervals.push({
+                start: criticalPoints[criticalPoints.length - 1],
+                end: Infinity,
+                testPoint: criticalPoints[criticalPoints.length - 1] + 1
+            });
+            
+            return intervals;
+        }
+        
+        function evaluateDerivative(x, type, coeffs) {
+            switch(type) {
+                case 'polynomial':
+                    return 2*coeffs.a*x + coeffs.b;
+                case 'linear':
+                    return coeffs.a;
+                case 'quadratic':
+                    return 2*x;
+                case 'cubic':
+                    return 3*x*x;
+                case 'sqrt':
+                    return x > 0 ? 1/(2*Math.sqrt(x)) : undefined;
+                case 'rational':
+                    return x !== 0 ? -1/(x*x) : undefined;
+                default:
+                    return 2*x;
+            }
+        }
+        
+        function generateSignTable(type, coeffs, intervals) {
+            let html = `
+                <div class="table-container">
+                    <h4>📋 Tabla de Signos:</h4>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Intervalo</th>
+                                <th># de Prueba</th>
+                                <th>f'(x)</th>
+                                <th>Signo</th>
+                                <th>Comportamiento</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+            
+            intervals.forEach(interval => {
+                const testValue = evaluateDerivative(interval.testPoint, type, coeffs);
+                const sign = testValue > 0 ? '+' : testValue < 0 ? '-' : '0';
+                const behavior = testValue > 0 ? 'Creciente ↗' : testValue < 0 ? 'Decreciente ↘' : 'Horizontal →';
+                
+                const intervalStr = `(${interval.start === -Infinity ? '-∞' : interval.start.toFixed(2)}, ${interval.end === Infinity ? '∞' : interval.end.toFixed(2)})`;
+                
+                html += `
+                    <tr>
+                        <td>${intervalStr}</td>
+                        <td>${interval.testPoint.toFixed(2)}</td>
+                        <td>${testValue !== undefined ? testValue.toFixed(3) : 'indefinido'}</td>
+                        <td style="font-weight: bold; font-size: 20px; color: ${sign === '+' ? '#27ae60' : sign === '-' ? '#e74c3c' : '#f39c12'}">${sign}</td>
+                        <td style="font-weight: bold;">${behavior}</td>
+                    </tr>
+                `;
+            });
+            
+            html += `
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            
+            return html;
+        }
+        
+        function generateNumberLine(criticalPoints, intervals) {
+            let html = `
+                <div class="number-line">
+                    <h4>📏 Recta Numérica:</h4>
+                    <div id="number-line-chart"></div>
+                </div>
+            `;
+            return html;
+        }
+        
+        function generateGraphs(type, coeffs) {
+            // Generar datos para la función original
+            const xValues = [];
+            const yValues = [];
+            const yDerivValues = [];
+            
+            let xMin = -5, xMax = 5;
+            
+            // Ajustar rango para funciones especiales
+            if (type === 'sqrt') {
+                xMin = 0.1;
+            } else if (type === 'rational') {
+                xMin = -5;
+                xMax = 5;
+            }
+            
+            for (let x = xMin; x <= xMax; x += 0.1) {
+                const y = getFunctionExpression(x, type, coeffs);
+                const yDeriv = evaluateDerivative(x, type, coeffs);
+                
+                if (y !== undefined && !isNaN(y) && isFinite(y) && 
+                    yDeriv !== undefined && !isNaN(yDeriv) && isFinite(yDeriv)) {
+                    xValues.push(x);
+                    yValues.push(y);
+                    yDerivValues.push(yDeriv);
+                }
+            }
+            
+            // Gráfica de la función original
+            const trace1 = {
+                x: xValues,
+                y: yValues,
+                type: 'scatter',
+                mode: 'lines',
+                name: `f(x) = ${getFunctionString(type, coeffs)}`,
+                line: { color: '#3498db', width: 4 }
+            };
+            
+            // Gráfica de la derivada
+            const trace2 = {
+                x: xValues,
+                y: yDerivValues,
+                type: 'scatter',
+                mode: 'lines',
+                name: `f'(x) = ${getDerivativeString(type, coeffs).replace(/<[^>]*>/g, '')}`,
+                line: { color: '#e74c3c', width: 4 }
+            };
+            
+            const layout = {
+                title: {
+                    text: '📈 Gráfica de la Función y su Derivada',
+                    font: { size: 20 }
+                },
+                xaxis: { 
+                    title: 'x',
+                    gridcolor: '#bdc3c7',
+                    zerolinecolor: '#34495e',
+                    zerolinewidth: 2
+                },
+                yaxis: { 
+                    title: 'y',
+                    gridcolor: '#bdc3c7',
+                    zerolinecolor: '#34495e',
+                    zerolinewidth: 2
+                },
+                plot_bgcolor: '#f8f9fa',
+                paper_bgcolor: 'white',
+                showlegend: true,
+                legend: {
+                    font: { size: 14 }
+                }
+            };
+            
+            // Crear contenedor para la gráfica
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML += `
+                <div class="step">
+                    <div class="step-title">📈 Representación Gráfica</div>
+                    <div class="graph-container">
+                        <div id="function-graph"></div>
+                        <div class="table-container">
+                            <h4>📊 Tabla de Valores:</h4>
+                            <table>
+                                <thead>
+                                    <tr><th>x</th><th>f(x)</th><th>f'(x)</th></tr>
+                                </thead>
+                                <tbody id="values-table"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Plotear las gráficas
+            Plotly.newPlot('function-graph', [trace1, trace2], layout);
+            
+            // Llenar tabla de valores
+            const tableBody = document.getElementById('values-table');
+            for (let i = 0; i < Math.min(xValues.length, 100); i += Math.floor(xValues.length / 20)) {
+                const row = tableBody.insertRow();
+                row.insertCell(0).textContent = xValues[i].toFixed(1);
+                row.insertCell(1).textContent = yValues[i].toFixed(3);
+                row.insertCell(2).textContent = yDerivValues[i].toFixed(3);
+            }
+        }
+        
+        function clearResults() {
+            document.getElementById('results').innerHTML = '';
+        }
+        
+        // Inicializar
+        showCoefficientInputs();
+    </script>
+</body>
+</html>
